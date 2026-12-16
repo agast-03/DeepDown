@@ -1,22 +1,13 @@
-#Takes user query
-# Process it internally - Think
-# Comeup with what more user query is needed for research
-# Ask a user query for that data
-# wait for user response
-# Process it internally - Think
-# Save to DB
-# Move on to next step.
+from memory.state import State
 
 
-class ClarifyAgent:
-    def __init__(self, user_query:str):
-        self.user_query = user_query
+class ClarifyAgent(State):
 
     def analyse_query(self):
         #Thinking - Analyse query and return requied info need to do research
         prompt = f""""
         Analyse this query what are the reuired infos
-        {self.user_query}
+        {State.user_query}
         """
 
         #save info in state
@@ -25,9 +16,13 @@ class ClarifyAgent:
 
     def combine_query(self):
         #Get user query
-        #Combine previous user query + current user query
-        #Save in the state
-        pass
+        user_query = State.user_query
+        #For 1st iteration: user_query + answer = combine_query
+        #For 2nd interation: combine_query + answer = combine_query
+        #soo on for next too
+        #Save combine_query in the state
+
+        return user_query
 
 
     def question_user(self, info):
