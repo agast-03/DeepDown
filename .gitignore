@@ -1,0 +1,9 @@
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+# SQLite temporary journal / WAL files (created when DB is open or writing)
+*.db-journal
+*.db-wal
+*.db-shm
