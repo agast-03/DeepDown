@@ -3,7 +3,9 @@ from pydantic import BaseModel
 
 class Calrify(BaseModel):
     info:str
-    query: str
+    combine_query: str
+    questions: dict
+    answers: dict
 
 
 class State(BaseModel):
