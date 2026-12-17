@@ -1,3 +1,6 @@
+#.env
+.env
+
 # SQLite database files
 *.db
 *.sqlite
