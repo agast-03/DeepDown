@@ -23,6 +23,6 @@ def ai_model(system_prompt:str, user_prompt:str, temp: float):
         temperature= temp
     )
 
-    output = chat_completion.choices[0].message.content
+    output = chat_completion.choices[0].message.content or ""
 
     return output

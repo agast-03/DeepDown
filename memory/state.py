@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 
-class Calrify(BaseModel):
+class Clarify(BaseModel):
     info:str
     combine_query: str
     questions: dict
@@ -10,5 +10,5 @@ class Calrify(BaseModel):
 
 class State(BaseModel):
     user_query: str
-    clarify: Calrify
+    clarify: Clarify
     brief: str
