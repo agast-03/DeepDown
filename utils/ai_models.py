@@ -1,6 +1,9 @@
 import os
 
+from dotenv import load_dotenv
 from groq import Groq
+
+load_dotenv()
 
 
 def ai_model(system_prompt:str, user_prompt:str, temp: float):
