@@ -48,9 +48,9 @@ class ClarifyAgent:
         )
 
         # Save questions in state
-        self.state.clarify_info = required_questions or ""
+        self.state.clarify_questions = required_questions or ""
 
-        return {"clarify_questions": self.state.clarify_info}
+        return {"clarify_questions": self.state.clarify_questions}
 
 
 if __name__ == "__main__":
@@ -58,11 +58,13 @@ if __name__ == "__main__":
 
     state = State(
         user_query=query,
-        clarify_info={},
+        clarify_questions={},
+        clarify_answers={},
         brief=""
     )
 
     clarify_agent = ClarifyAgent(state)
 
-    req_info = clarify_agent.analyse_query()
-    print(state.clarify_info)
+    clarify_agent.analyse_query()
+
+    print(state.clarify_questions)
