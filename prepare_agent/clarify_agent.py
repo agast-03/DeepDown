@@ -68,3 +68,5 @@ if __name__ == "__main__":
     clarify_agent.analyse_query()
 
     print(state.clarify_questions)
+
+# TODO: Add C-O-T to it so it can ask a better and deep question

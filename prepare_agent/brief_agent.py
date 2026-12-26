@@ -237,3 +237,6 @@ class BriefAgent:
         if missing:
             raise ValueError(f"Missing sections: {missing}.")
         return brief
+
+#TODO: Add a C-O-T, Structured Ouput, Tool Access - Datetime
+# And make a new breif state to save each breif section differently
