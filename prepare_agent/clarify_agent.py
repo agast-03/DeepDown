@@ -14,29 +14,41 @@ class ClarifyAgent:
         """
 
         USER_PROMPT = f"""
+        <Task>
         Analyse this query and list what are the required infos. Make sure to give
         output in JSON format, not in any other format, and with no unnecessary text:
 
         Remember that you are asking question back to human we want to research on topic
-        That means questions should only to clarify what exactly they want to research on
-        To clarify youself.
+        That means questions should only to clarify what exactly they want to research on.
 
         Questions should be asked arond the topic only.
+        </Task>
 
-        Example:
-            User_Query: "Do a Deep research on how fast AI is growing"
-            You: Ok User want to research on AI growth so I need to ask for
-            in which year they want to see the growth of AI.
-            Ask user: "In which year you want to see AI growth?"
-            Options: Give 4 option to choose
+        Before generating questions here is how to THINK:
 
-        Note: Don't aks question more than five: Question Limit is: 0 to 5
-        Note: It is not nessary to ask all 5 questions according to user topic
+        <Thinking>
+        Think through this step by step for this user query {self.state.user_query}:
+        1. What exactly does the user want to research?
+        2. What information is already specified?
+        3. What important information is missing or ambiguous?
+        4. Which questions would most improve the research scope?
+        5. Ask only those questions.
+        </Thinking>
+
+        <Warning>
+        Warning-1 : Don't aks question more than five: Question Limit is: 0 to 5
+        Warning-2 : It is not nessary to ask all 5 questions according to user topic
         pick number of question.
+        Warning-3 : I don't want this '\n' I want output in pure json format.
+        </Warning>
 
-        Warning for you: I don't want this '\n' I want pure json format.
+        Output Format:
+        <Output>
+        {{"questions":[{{"question":"Question text","options":["Option 1","Option 2","Option 3","Option 4"]}}]}}
+        </Output>
 
-        {self.state.user_query}
+        If no clarification is needed, return:
+        {{"questions":[]}}
         """
 
         TEMP = 0.7
