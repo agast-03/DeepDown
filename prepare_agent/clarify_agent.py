@@ -70,3 +70,4 @@ if __name__ == "__main__":
     print(state.clarify_questions)
 
 # TODO: Add C-O-T to it so it can ask a better and deep question
+# Also Add Structured output
