@@ -17,7 +17,6 @@ class ClarifyAgent:
         self.state = state
 
     def analyse_query(self):
-        # Thinking - Analyse query and return required info needed to do research
         SYSTEM_PROMPT = """You are a researcher who has 30 years of research experience.
         Your task is to analyse the given topic deeply and come up with questions need to aks user to get more clarification on there research topic.
         """

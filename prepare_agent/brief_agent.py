@@ -168,7 +168,7 @@ class BriefAgent:
             response = ai_model(
                 system_prompt=SYSTEM_PROMPT,
                 user_prompt=user_prompt + feedback,
-                temp=TEMPERATURE,
+                temp=TEMPERATURE
             )
             try:
                 brief = self._extract_brief(response)

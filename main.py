@@ -6,7 +6,6 @@ from prepare_agent.brief_agent import BriefAgent
 from prepare_agent.clarify_agent import ClarifyAgent
 
 
-#Ask questions one by one to user
 def ask_clarification(clarify_questions) -> dict:
 
     answers = {}
