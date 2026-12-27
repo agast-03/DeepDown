@@ -1,7 +1,7 @@
 
 import json
 
-from memory.state import State
+from agent_state.state import State
 from prepare_agent.brief_agent import BriefAgent
 from prepare_agent.clarify_agent import ClarifyAgent
 

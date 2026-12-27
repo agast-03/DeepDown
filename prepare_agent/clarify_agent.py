@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from memory.state import State
+from agent_state.state import State
 from utils.ai_models import ai_model
 
 

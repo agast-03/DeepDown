@@ -1,8 +1,13 @@
 import re
 from datetime import date
 
-from memory.state import State
+from agent_state.state import State
 from utils.ai_models import ai_model
+from pydantic import BaseModel
+
+
+class Breif(BaseModel):
+    breif:str
 
 SYSTEM_PROMPT = """
                 <role>
@@ -148,7 +153,6 @@ SYSTEM_PROMPT = """
                 </example>
                 """
 
-# Low temperature: the brief should follow the rules, not improvise.
 TEMPERATURE = 0.2
 MAX_ATTEMPTS = 3
 REQUIRED_SECTIONS = range(1, 10)
@@ -168,7 +172,8 @@ class BriefAgent:
             response = ai_model(
                 system_prompt=SYSTEM_PROMPT,
                 user_prompt=user_prompt + feedback,
-                temp=TEMPERATURE
+                temp=TEMPERATURE,
+                response_format= Breif
             )
             try:
                 brief = self._extract_brief(response)
