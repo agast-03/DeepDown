@@ -29,9 +29,6 @@ def ask_clarification(clarify_questions) -> dict:
         print("\nNo clarification questions found.")
         return answers
 
-    print("\nResearch Clarification")
-    print(f"Found {len(questions)} questions.")
-
     for i, q in enumerate(questions, start=1):
 
         question_id = q.get("id", i)
@@ -108,9 +105,6 @@ def start_research(user_query: str):
     clarify_agent = ClarifyAgent(state=state)
 
     clarify_agent.analyse_query()
-
-    print("\nGenerated Clarification Questions:")
-    print(state.clarify_questions)
 
     # Ask questions interactively
     state.clarify_answers = ask_clarification(

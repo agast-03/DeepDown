@@ -1,6 +1,15 @@
+from pydantic import BaseModel, Field
 
 from memory.state import State
 from utils.ai_models import ai_model
+
+
+class QuestionItems(BaseModel):
+    question: str = Field(description="Question for clarification")
+    options: list[str] = Field(description="List of answer options to get clarification")
+
+class Questions(BaseModel):
+    questions: list[QuestionItems]
 
 
 class ClarifyAgent:
@@ -29,10 +38,11 @@ class ClarifyAgent:
         <Thinking>
         Think through this step by step for this user query {self.state.user_query}:
         1. What exactly does the user want to research?
-        2. What information is already specified?
-        3. What important information is missing or ambiguous?
-        4. Which questions would most improve the research scope?
-        5. Ask only those questions.
+        2. Is this a confusing question same world or sentence which can have different meaning or sense?
+        3. What information is already specified and where is the gap in user query?
+        4. What important information is missing or ambiguous?
+        5. Which questions would most improve the research scope and fill those gaps?
+        5. Ask only those questions which is most relevent and give me clarification.
         </Thinking>
 
         <Warning>
@@ -40,27 +50,26 @@ class ClarifyAgent:
         Warning-2 : It is not nessary to ask all 5 questions according to user topic
         pick number of question.
         Warning-3 : I don't want this '\n' I want output in pure json format.
+        Warning-4 : If there a confusing word or query user ask:
+            Example: Apple -> It can be fruit or Tech, Bank -> It can be river or money
+            for that look for the context aorund and and try to make a sense of it.
+            If you still get consfused aks user about it.
         </Warning>
-
-        Output Format:
-        <Output>
-        {{"questions":[{{"question":"Question text","options":["Option 1","Option 2","Option 3","Option 4"]}}]}}
-        </Output>
-
-        If no clarification is needed, return:
-        {{"questions":[]}}
         """
 
         TEMP = 0.7
 
-        required_questions = ai_model(
+        required_questions= ai_model(
             system_prompt=SYSTEM_PROMPT,
             user_prompt=USER_PROMPT,
-            temp=TEMP
+            temp=TEMP,
+            response_format=Questions,
+            reasoning_effort="medium"
         )
 
+
         # Save questions in state
-        self.state.clarify_questions = required_questions or ""
+        self.state.clarify_questions = required_questions['output']
 
         return {"clarify_questions": self.state.clarify_questions}
 
@@ -80,6 +89,3 @@ if __name__ == "__main__":
     clarify_agent.analyse_query()
 
     print(state.clarify_questions)
-
-# TODO: Add C-O-T to it so it can ask a better and deep question
-# Also Add Structured output
