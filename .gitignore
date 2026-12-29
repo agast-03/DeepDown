@@ -15,3 +15,5 @@ __pycache__/
 *.py[cod]
 *$py.class
 .env
+
+tools-mcp/tool_demo.py
