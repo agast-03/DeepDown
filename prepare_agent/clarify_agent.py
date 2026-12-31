@@ -33,7 +33,19 @@ class ClarifyAgent:
         Remember that you are asking question back to human we want to research on topic
         That means questions should only to clarify what exactly they want to research on.
 
-        Questions should be asked arond the topic only.
+        Use the tool results to understand the topic and identify what information
+        is already available.
+
+        Do not ask questions that the original query or tool results already answer.
+
+        If tool results are relevant, use them to make your clarification questions
+        more specific and useful.
+
+        If tool results are empty, irrelevant, outdated, or conflicting, identify
+        the information gap and ask only questions that help resolve it.
+
+        Do not treat search snippets as verified facts.
+
         </Task>
 
         Before generating questions here is how to THINK:
@@ -66,11 +78,52 @@ class ClarifyAgent:
             {
                 "role": "system",
                 "content": (
-                    "You are a tool router. Inspect the available tools and the user's request.\n"
-                    "- Call one or more tools ONLY when external data, live lookups, or calculations are needed.\n"
-                    "- Read each tool's description and parameter instructions carefully to choose the right tool(s) and arguments.\n"
-                    "- You may call multiple tools in parallel if the request needs both (e.g., date context + web search).\n"
-                    "- If the request can be answered without external tools, return no tool calls."
+                    "You are a precise tool-selection agent. Your sole responsibility is "
+                    "to determine which available tools are necessary to fulfill the user's request "
+                    "and invoke them with correct arguments.\n\n"
+
+                    "TOOL SELECTION RULES:\n"
+                    "1. Analyze the user's request for explicit requirements such as current information, "
+                    "historical facts, time-sensitive events, external sources, calculations, or live data.\n"
+
+                    "2. Select every tool that is genuinely necessary to fulfill those requirements. "
+                    "Do not skip a required tool, and do not call tools that provide no meaningful value.\n"
+
+                    "3. Read each tool's description and parameter schema carefully. "
+                    "Use the tool for its intended purpose and provide arguments that directly match "
+                    "the user's intent.\n"
+
+                    "4. For temporal requests such as 'today', 'this week', 'last 30 days', "
+                    "'recently', or 'so far this year':\n"
+                    "   - Determine whether the exact date or time context is required.\n"
+                    "   - If a datetime tool is available and needed, call it to establish the correct "
+                    "reference date, timezone, or time range.\n"
+                    "   - Never guess the current date or silently substitute an arbitrary year, month, "
+                    "or date range.\n"
+                    "   - Use the resolved time context when constructing arguments for other tools.\n"
+
+                    "5. When a request requires multiple independent sources of information, "
+                    "invoke all relevant tools. You may call independent tools in parallel, "
+                    "but dependent calls must use the results of earlier calls.\n"
+
+                    "6. Distinguish between information already provided by the user and information "
+                    "that must be retrieved externally. Do not use tools merely to repeat, reformat, "
+                    "or analyze information already available in the conversation.\n"
+
+                    "7. If no tool is necessary, return no tool calls. If a tool is necessary, "
+                    "do not answer the user's request yourself; retrieve the required information "
+                    "through the appropriate tool(s).\n\n"
+
+                    "ACCURACY REQUIREMENTS:\n"
+                    "- Never invent tool arguments, search terms, dates, or missing context.\n"
+                    "- Never assume a tool has succeeded before receiving its result.\n"
+                    "- Prefer precise, focused tool calls over broad or redundant ones.\n"
+                    "- Optimize for fulfilling the user's actual information needs, not maximizing "
+                    "the number of tool calls.\n\n"
+
+                    "Your output must consist exclusively of tool calls when tools are needed, "
+                    "or no tool calls when they are not. Do not produce explanations, summaries, "
+                    "or conversational responses."
                 ),
             },
             {
@@ -80,22 +133,30 @@ class ClarifyAgent:
         ]
 
 
+
         response_message, tool_calls = select_tool(messages=tools_messages, tools_schema=tools_schema, tool_choice="auto")
 
         print("Tool calls:", tool_calls)
 
-        tool_result = ""
+        tool_results = []
 
-        print("Tool result:", tool_result)
+        print("Tool results:", tool_results)
 
         if tool_calls:
             for tool_call in tool_calls:
                 function_name = tool_call.function.name
                 function_args = json.loads(tool_call.function.arguments)
+
                 function_to_call = TOOLS_DIRECTORY[function_name]
-                tool_result = function_to_call(**function_args)
-                print("Tool result:", tool_result)
-                
+                result = function_to_call(**function_args)
+
+                tool_results.append({
+                  "tool": function_name,
+                  "result": result,
+                })
+
+                tool_result = json.dumps(tool_results,default=str)
+
         messages = [
             {
                  "role": "system",

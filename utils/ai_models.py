@@ -105,7 +105,7 @@ def select_tool(
         tools=tools_schema,
         tool_choice=tool_choice, 
         temperature=0.2,
-        reasoning_effort="low",
+        reasoning_effort="medium",
     )
 
     response_message = response.choices[0].message
