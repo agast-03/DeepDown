@@ -1,3 +1,3 @@
 TOOLS_DIRECTORY = {
-    "example": example
+    "get_datetime": get_datetime
 }
