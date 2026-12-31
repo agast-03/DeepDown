@@ -2,6 +2,8 @@ import json
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from ddgs import DDGS
+
 def get_datetime(
     timezone_name: str = "America/New_York",
     days_offset: int = 0,
@@ -24,3 +26,31 @@ def get_datetime(
         "timezone": timezone_name,
         "offset_applied": {"days": days_offset, "hours": hours_offset}
     })
+
+
+def web_search(
+    query: str,
+    max_results: int = 5,
+    timelimit: str | None = None,
+    region: str = "us-en",
+) -> str:
+    """Search the web using DuckDuckGo and return structured JSON results."""
+    try:
+        results = DDGS().text(
+            query=query,
+            region=region,
+            timelimit=timelimit,  # 'd' (day), 'w' (week), 'm' (month), 'y' (year), or None
+            max_results=max_results,
+            backend="duckduckgo",
+        )
+        formatted = [
+            {
+                "title": r.get("title", ""),
+                "url": r.get("href", ""),
+                "snippet": r.get("body", ""),
+            }
+            for r in results
+        ]
+        return json.dumps({"query": query, "results": formatted})
+    except Exception as e:
+        return json.dumps({"query": query, "error": str(e), "results": []})

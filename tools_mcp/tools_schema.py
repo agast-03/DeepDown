@@ -30,5 +30,42 @@ tools_schema = [
                 "required": ["timezone_name"],
             },
         },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "web_search",
+            "description": (
+                "Search the web via DuckDuckGo for up-to-date information, articles, "
+                "market reports, and sources. Use short, keyword-focused queries."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "Concise search query (e.g., 'global AI agents market size 2026').",
+                    },
+                    "max_results": {
+                        "type": "integer",
+                        "description": "Number of search results to return (1 to 10). Defaults to 5.",
+                    },
+                    "timelimit": {
+                        "type": "string",
+                        "enum": ["d", "w", "m", "y"],
+                        "description": (
+                            "Optional freshness filter: 'd' (past day), 'w' (past week), "
+                            "'m' (past month), 'y' (past year). Omit for all-time results."
+                        ),
+                    },
+                    "region": {
+                        "type": "string",
+                        "description": "Region/language code such as 'us-en', 'uk-en', or 'wt-wt' (worldwide). Defaults to 'us-en'.",
+                    },
+                },
+                "required": ["query"],
+            },
+        },
     }
+
 ]
