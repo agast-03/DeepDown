@@ -1,7 +1,11 @@
 from pydantic import BaseModel, Field
+import json
 
 from agent_state.state import State
 from utils.ai_models import ai_model
+from utils.ai_models import select_tool
+from tools_mcp.tools_directory import TOOLS_DIRECTORY
+from tools_mcp.tools_schema import tools_schema
 
 
 class QuestionItems(BaseModel):
@@ -58,16 +62,57 @@ class ClarifyAgent:
 
         TEMP = 0.7
 
-        messages = [
+        tools_messages = [
             {
                 "role": "system",
+                "content": (
+                    "You are a tool router with access to `get_datetime`. "
+                    "Call `get_datetime` ONLY when the query uses relative time without specific calendar years.\n"
+                    "Rules for arguments:\n"
+                    "- timezone_name: Default to 'America/New_York' unless the user mentions another region.\n"
+                    "- days_offset: Use a NEGATIVE integer for past timeframes, positive for future, and 0 for 'now'/'today'.\n"
+                    "Examples:\n"
+                    "- 'What is happening right now?' -> days_offset=0\n"
+                    "- 'What happened in the last 30 days?' -> days_offset=-30\n"
+                    "- 'News from the past 7 days' -> days_offset=-7\n"
+                    "- 'Market growth from 2020 to 2025' -> Do not call any tool."
+                ),
+            },
+            {
+                "role": "user",
+                "content": self.state.user_query,
+            },
+        ]
+
+
+        response_message, tool_calls = select_tool(messages=tools_messages, tools_schema=tools_schema, tool_choice="auto")
+
+        print("Tool calls:", tool_calls)
+
+        tool_result = ""
+
+        print("Tool result:", tool_result)
+
+        if tool_calls:
+            for tool_call in tool_calls:
+                function_name = tool_call.function.name
+                function_args = json.loads(tool_call.function.arguments)
+                function_to_call = TOOLS_DIRECTORY[function_name]
+                tool_result = function_to_call(**function_args)
+                print("Tool result:", tool_result)
+                
+        messages = [
+            {
+                 "role": "system",
                 "content": SYSTEM_PROMPT,
             },
             {
                 "role": "user",
-                "content": USER_PROMPT,
+                "content": tool_result + USER_PROMPT,
             },
         ]
+
+        print("Messages:", messages)
 
         required_questions= ai_model(
             messages=messages,
