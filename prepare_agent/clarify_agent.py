@@ -66,16 +66,11 @@ class ClarifyAgent:
             {
                 "role": "system",
                 "content": (
-                    "You are a tool router with access to `get_datetime`. "
-                    "Call `get_datetime` ONLY when the query uses relative time without specific calendar years.\n"
-                    "Rules for arguments:\n"
-                    "- timezone_name: Default to 'America/New_York' unless the user mentions another region.\n"
-                    "- days_offset: Use a NEGATIVE integer for past timeframes, positive for future, and 0 for 'now'/'today'.\n"
-                    "Examples:\n"
-                    "- 'What is happening right now?' -> days_offset=0\n"
-                    "- 'What happened in the last 30 days?' -> days_offset=-30\n"
-                    "- 'News from the past 7 days' -> days_offset=-7\n"
-                    "- 'Market growth from 2020 to 2025' -> Do not call any tool."
+                    "You are a tool router. Inspect the available tools and the user's request.\n"
+                    "- Call one or more tools ONLY when external data, live lookups, or calculations are needed.\n"
+                    "- Read each tool's description and parameter instructions carefully to choose the right tool(s) and arguments.\n"
+                    "- You may call multiple tools in parallel if the request needs both (e.g., date context + web search).\n"
+                    "- If the request can be answered without external tools, return no tool calls."
                 ),
             },
             {

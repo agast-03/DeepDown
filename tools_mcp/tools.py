@@ -27,21 +27,21 @@ def get_datetime(
         "offset_applied": {"days": days_offset, "hours": hours_offset}
     })
 
-
 def web_search(
     query: str,
     max_results: int = 5,
     timelimit: str | None = None,
     region: str = "us-en",
 ) -> str:
-    """Search the web using DuckDuckGo and return structured JSON results."""
+    """Search the web using ddgs and return structured JSON results."""
     try:
+        # Use backend="auto" (default) so ddgs falls back across engines if DuckDuckGo rate-limits
         results = DDGS().text(
             query=query,
             region=region,
-            timelimit=timelimit,  # 'd' (day), 'w' (week), 'm' (month), 'y' (year), or None
+            timelimit=timelimit,
             max_results=max_results,
-            backend="duckduckgo",
+            backend="auto",
         )
         formatted = [
             {
