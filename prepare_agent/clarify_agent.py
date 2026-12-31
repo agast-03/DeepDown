@@ -58,9 +58,19 @@ class ClarifyAgent:
 
         TEMP = 0.7
 
+        messages = [
+            {
+                "role": "system",
+                "content": SYSTEM_PROMPT,
+            },
+            {
+                "role": "user",
+                "content": USER_PROMPT,
+            },
+        ]
+
         required_questions= ai_model(
-            system_prompt=SYSTEM_PROMPT,
-            user_prompt=USER_PROMPT,
+            messages=messages,
             temp=TEMP,
             response_format=Questions,
             reasoning_effort="medium"

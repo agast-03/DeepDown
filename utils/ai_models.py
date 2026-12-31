@@ -10,6 +10,7 @@ load_dotenv()
 ReasoningEffort = Literal["low", "medium", "high"]
 ReasoningFormat = Literal["hidden", "raw", "parsed"]
 
+ToolChoice = Literal["auto", "required", "none"]
 
 def stream_thinking(stream, stream_reasoning:bool):
 
@@ -47,8 +48,7 @@ def stream_thinking(stream, stream_reasoning:bool):
 
 
 def ai_model[T: BaseModel](
-    system_prompt: str,
-    user_prompt: str,
+    messages: list[dict[str, Any]],
     temp: float,
     response_format: type[T],
     reasoning_effort: ReasoningEffort | None = None,
@@ -65,16 +65,7 @@ def ai_model[T: BaseModel](
         definition["additionalProperties"] = False
 
     stream = client.chat.completions.create(
-        messages=[
-            {
-                "role": "system",
-                "content": system_prompt,
-            },
-            {
-                "role": "user",
-                "content": user_prompt,
-            },
-        ],
+        messages=messages,
         model="openai/gpt-oss-120b",
         temperature=temp,
         response_format={
@@ -97,3 +88,27 @@ def ai_model[T: BaseModel](
     parsed_output = response_format.model_validate_json(raw_output).model_dump()
 
     return {"reasoning": reasoning, "output": parsed_output}
+
+def select_tool(
+    messages: list[dict[str, Any]],
+    tools_schema: dict[str, Any],
+    tool_choice: ToolChoice,
+):
+
+    client = Groq(
+        api_key=os.environ.get("GROQ_API_KEY"),
+    )
+
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=messages,
+        tools=tools_schema,
+        tool_choice=tool_choice, 
+        temperature=0.2,
+        reasoning_effort="low",
+    )
+
+    response_message = response.choices[0].message
+    tool_calls = response_message.tool_calls
+
+    return (response_message, tool_calls)
