@@ -17,3 +17,5 @@ __pycache__/
 .env
 
 tools-mcp/tool_demo.py
+
+git.txt
