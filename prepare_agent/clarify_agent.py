@@ -138,9 +138,6 @@ class ClarifyAgent:
 
         print("Tool calls:", tool_calls)
 
-        tool_results = []
-
-        print("Tool results:", tool_results)
 
         if tool_calls:
             for tool_call in tool_calls:
