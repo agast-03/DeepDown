@@ -1,90 +1,96 @@
-
 import json
 
 from agent_state.state import State
 from prepare_agent.brief_agent import BriefAgent
 from prepare_agent.clarify_agent import ClarifyAgent
 
+MAX_CLARIFY_LOOPS = 5
 
-def ask_clarification(clarify_questions) -> dict:
 
-    answers = {}
+def _is_other_option(answer: str) -> bool:
+    normalized = answer.strip().lower()
+    return normalized.startswith("other")
 
+
+def ask_clarification(clarify_question, loop_number: int) -> str:
     # Parse JSON if the agent returned a string
-    if isinstance(clarify_questions, str):
+    if isinstance(clarify_question, str):
         try:
-            clarify_questions = json.loads(clarify_questions)
+            clarify_question = json.loads(clarify_question)
         except json.JSONDecodeError as e:
-            print(f"Error parsing clarification questions: {e}")
-            return answers
+            print(f"Error parsing clarification question: {e}")
+            return ""
 
-    # Support both possible response formats
-    questions = clarify_questions.get(
-        "clarifying_questions",
-        clarify_questions.get("questions", [])
-    )
+    if not isinstance(clarify_question, dict):
+        print("\nNo clarification question found.")
+        return ""
 
-    if not questions:
-        print("\nNo clarification questions found.")
-        return answers
+    # Support a single question, and older list-based formats
+    if "question" in clarify_question:
+        question_item = clarify_question
+    else:
+        questions = clarify_question.get(
+            "clarifying_questions",
+            clarify_question.get("questions", []),
+        )
+        question_item = questions[0] if questions else {}
 
-    for i, q in enumerate(questions, start=1):
+    question = question_item.get("question", "")
+    options = question_item.get("options", [])
 
-        question_id = q.get("id", i)
-        question = q.get("question", "")
-        options = q.get("options", [])
-
-        print("\n" + "=" * 60)
-        print(f"Question {i}/{len(questions)}")
-        print("=" * 60)
-
-        print(f"\n{question}\n")
-
-        # If options are available
-        if options:
-
-            for j, option in enumerate(options, start=1):
-                print(f"{j}. {option}")
-
-            while True:
-                choice = input(
-                    "\nSelect an option (number): "
-                ).strip()
-
-                try:
-                    choice = int(choice)
-
-                    if 1 <= choice <= len(options):
-                        answer = options[choice - 1]
-                        break
-
-                    print(
-                        f"Please enter a number between "
-                        f"1 and {len(options)}."
-                    )
-
-                except ValueError:
-                    print("Invalid input. Please enter a number.")
-
-        # If no options, accept free-text answer
-        else:
-            while True:
-                answer = input("Your answer: ").strip()
-
-                if answer:
-                    break
-
-                print("Answer cannot be empty.")
-
-        answers[question_id] = answer
-
-        print(f"\nAnswer saved: {answer}")
+    if not question:
+        print("\nNo clarification question found.")
+        return ""
 
     print("\n" + "=" * 60)
-    print("Clarification completed.")
+    print(f"Question {loop_number}/{MAX_CLARIFY_LOOPS}")
+    print("=" * 60)
+    print(f"\n{question}\n")
+
+    if options:
+        for j, option in enumerate(options, start=1):
+            print(f"{j}. {option}")
+
+        while True:
+            choice = input("\nSelect an option (number): ").strip()
+
+            try:
+                choice = int(choice)
+
+                if 1 <= choice <= len(options):
+                    answer = options[choice - 1]
+                    break
+
+                print(
+                    f"Please enter a number between "
+                    f"1 and {len(options)}."
+                )
+
+            except ValueError:
+                print("Invalid input. Please enter a number.")
+    else:
+        while True:
+            answer = input("Your answer: ").strip()
+
+            if answer:
+                break
+
+            print("Answer cannot be empty.")
+
+    if _is_other_option(answer):
+        while True:
+            custom_answer = input("Please specify: ").strip()
+            if custom_answer:
+                answer = custom_answer
+                break
+            print("Answer cannot be empty.")
+
+    print(f"\nAnswer saved: {answer}")
+    print("\n" + "=" * 60)
+    print("Clarification saved.")
     print("=" * 60)
 
-    return answers
+    return answer
 
 
 def start_research(user_query: str):
@@ -93,28 +99,28 @@ def start_research(user_query: str):
         print("Research query cannot be empty.")
         return
 
-    state = State(
-        user_query=user_query,
-        clarify_questions={},
-        clarify_answers={},
-        brief=""
-    )
+    state = State(user_query=user_query)
 
-    # Generate clarification questions
-    clarify_agent = ClarifyAgent(state=state)
+    for i in range(MAX_CLARIFY_LOOPS):
+        loop_number = i + 1
+        clarify_agent = ClarifyAgent(state=state)
 
-    clarify_agent.analyse_query()
+        clarify_agent.analyse_query()
 
-    # Ask questions interactively
-    state.clarify_answers = ask_clarification(
-        state.clarify_questions
-    )
+        current_question = state.clarify_questions.get(str(loop_number), {})
+        answer = ask_clarification(current_question, loop_number)
 
-    # Display final answers
-    print("\nFinal Clarification Answers:")
+        if state.clarify_history:
+            state.clarify_history[-1]["answer"] = answer
 
+        state.clarify_answers[str(loop_number)] = {
+            "question": current_question.get("question", ""),
+            "answer": answer,
+        }
+
+    print("\nFinal Clarification History:")
     print(json.dumps(
-        state.clarify_answers,
+        state.clarify_history,
         indent=4,
         ensure_ascii=False
     ))

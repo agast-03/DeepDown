@@ -170,13 +170,24 @@ class BriefAgent:
 
         for _ in range(MAX_ATTEMPTS):
             response = ai_model(
-                system_prompt=SYSTEM_PROMPT,
-                user_prompt=user_prompt + feedback,
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {
+                        "role": "user",
+                        "content": (
+                            user_prompt
+                            + feedback
+                            + "\nReturn JSON with one field, `breif`, containing the complete "
+                            "research brief markdown."
+                        ),
+                    },
+                ],
                 temp=TEMPERATURE,
-                response_format= Breif
+                response_format=Breif,
+                reasoning_effort="medium",
             )
             try:
-                brief = self._extract_brief(response)
+                brief = self._extract_brief(response["output"].get("breif"))
             except ValueError as exc:
                 error = exc
                 feedback = (
@@ -198,8 +209,14 @@ class BriefAgent:
         if not query:
             raise ValueError("state.user_query is empty.")
 
-        questions = self.state.clarify_questions or "None asked."
-        answers = self.state.clarify_answers or "No answers given."
+        history_lines = []
+        for item in self.state.clarify_history:
+            history_lines.append(
+                f"{item.get('loop')}. Q: {item.get('question', '')}\n"
+                f"   A: {item.get('answer', '') or 'No answer given.'}"
+            )
+
+        history_text = "\n".join(history_lines) if history_lines else "None asked."
 
         return f"""
             Today's date: {date.today().isoformat()}
@@ -208,13 +225,9 @@ class BriefAgent:
             {query}
             </research_topic>
 
-            <clarification_questions>
-            {questions}
-            </clarification_questions>
-
-            <user_answers>
-            {answers}
-            </user_answers>
+            <clarification_history>
+            {history_text}
+            </clarification_history>
 
             Write the research brief for this topic. An option shown in a question but not
             selected by the user is not something the user said.
@@ -231,10 +244,10 @@ class BriefAgent:
         match = re.search(
             r"<research_brief>(.*?)</research_brief>", visible, re.DOTALL
         )
-        if not match:
-            raise ValueError("No complete <research_brief> block was found.")
+        brief = match.group(1).strip() if match else visible.strip()
+        if not brief:
+            raise ValueError("No research brief content was found.")
 
-        brief = match.group(1).strip()
         missing = [
             n for n in REQUIRED_SECTIONS
             if not re.search(rf"^##\s*{n}\.", brief, re.MULTILINE)
